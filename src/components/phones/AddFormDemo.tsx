@@ -13,17 +13,28 @@ const box = (x1: number, y1: number, x2: number, y2: number) => ({
   height: `${((y2 - y1) / H) * 100}%`,
 });
 
+// Scrollable form area: screenshot rows 333–2286, scrolls by 181px to reveal «Зберегти».
+const VIEW = box(0, 333, 1179, 2286);
+const STRIP_H = 2134;
+const SCROLL = 181;
+const sbox = (x1: number, y1: number, x2: number, y2: number) => ({
+  left: `${(x1 / 1179) * 100}%`,
+  top: `${(y1 / STRIP_H) * 100}%`,
+  width: `${((x2 - x1) / 1179) * 100}%`,
+  height: `${((y2 - y1) / STRIP_H) * 100}%`,
+});
+
 const FIELDS = [
-  { frame: box(48, 333, 1130, 450), cover: box(76, 345, 1110, 438), text: "Кав'ярня «Ранок»" },
-  { frame: box(48, 592, 1130, 861), cover: box(76, 610, 1110, 845), text: "Свіжа випічка й кава з собою. Вхід з двору.", multiline: true },
-  { frame: box(48, 1469, 1130, 1590), cover: box(150, 1480, 1040, 1580), text: "Буд. 3, секція 2" },
-  { frame: box(48, 1615, 1130, 1732), cover: box(76, 1627, 1110, 1720), text: "+380 67 123 45 67" },
-  { frame: box(48, 1757, 1130, 1874), cover: box(76, 1769, 1110, 1862), text: "ranok.coffee" },
+  { frame: sbox(48, 0, 1130, 118), cover: sbox(76, 12, 1110, 106), text: "Аптека «Бажаємо здоров'я»" },
+  { frame: sbox(48, 268, 1130, 538), cover: sbox(76, 284, 1110, 524), text: "Ліки, вітаміни й товари для дітей. Вхід з двору.", multiline: true },
+  { frame: sbox(48, 562, 1130, 684), cover: sbox(150, 574, 1040, 672), text: "Буд. 3, секція 2" },
+  { frame: sbox(48, 708, 1130, 826), cover: sbox(76, 720, 1110, 814), text: "+380 67 123 45 67" },
 ];
-const SAVE = box(48, 2324, 1130, 2453);
+const PHOTO = sbox(48, 1512, 336, 1800);
+const SAVE = sbox(48, 1956, 1130, 2086);
 const SCREEN = box(0, 0, 1179, 2556);
 
-type Phase = "typing" | "press" | "done" | "reset";
+type Phase = "typing" | "photo" | "scroll" | "press" | "done" | "reset";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export default function AddFormDemo() {
@@ -37,6 +48,7 @@ export default function AddFormDemo() {
     if (!el) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setTyped(FIELDS.map((f) => f.text.length));
+      setPhase("photo");
       return;
     }
 
@@ -59,6 +71,10 @@ export default function AddFormDemo() {
           await sleep(350);
         }
         setActive(-1);
+        setPhase("photo");
+        await sleep(1100);
+        setPhase("scroll");
+        await sleep(900);
         setPhase("press");
         await sleep(220);
         setPhase("done");
@@ -83,35 +99,55 @@ export default function AddFormDemo() {
     };
   }, []);
 
+  const scrolled = phase === "scroll" || phase === "press" || phase === "done";
+  const photo = phase === "photo" || scrolled;
+
   return (
     <div ref={ref} aria-hidden className="pointer-events-none absolute inset-0 text-[3.7cqw] leading-[1.3] text-ink">
-      {FIELDS.map((f, i) => (
-        <div key={i}>
+      <div style={VIEW} className="absolute overflow-hidden">
+        <div
+          style={{
+            height: `${(STRIP_H / (2286 - 333)) * 100}%`,
+            backgroundImage: "url(/screens/add-scroll.jpg)",
+            transform: scrolled ? `translateY(-${(SCROLL / STRIP_H) * 100}%)` : undefined,
+          }}
+          className="absolute inset-x-0 top-0 bg-[length:100%_100%] transition-transform duration-700 ease-[cubic-bezier(.3,.8,.3,1)]"
+        >
+          {FIELDS.map((f, i) => (
+            <div key={i}>
+              <div
+                style={f.frame}
+                className={`absolute rounded-[3.4cqw] outline-2 -outline-offset-2 transition-[outline-color] duration-200 ${
+                  active === i ? "outline-orange" : "outline-transparent"
+                }`}
+              />
+              {(typed[i] > 0 || active === i) && (
+                <div
+                  style={f.cover}
+                  className={`absolute flex bg-white px-[1cqw] transition-opacity duration-300 ${
+                    f.multiline ? "items-start pt-[0.6cqw]" : "items-center"
+                  } ${phase === "reset" ? "opacity-0" : ""}`}
+                >
+                  <span className={f.multiline ? "" : "truncate"}>
+                    {f.text.slice(0, typed[i])}
+                    {active === i && <span className="animate-caret ml-px inline-block h-[1.1em] w-[0.4cqw] translate-y-[0.15em] bg-orange" />}
+                  </span>
+                </div>
+              )}
+            </div>
+          ))}
           <div
-            style={f.frame}
-            className={`absolute rounded-[3.4cqw] outline-2 transition-[outline-color] duration-200 ${
-              active === i ? "outline-orange" : "outline-transparent"
+            style={{ ...PHOTO, backgroundImage: "url(/screens/add-photo.jpg)" }}
+            className={`absolute rounded-[3.4cqw] bg-cover bg-center transition duration-500 ease-[cubic-bezier(.3,1.4,.5,1)] ${
+              photo ? "scale-100 opacity-100" : "scale-75 opacity-0"
             }`}
           />
-          {(typed[i] > 0 || active === i) && (
-            <div
-              style={f.cover}
-              className={`absolute flex bg-white px-[1cqw] transition-opacity duration-300 ${
-                f.multiline ? "items-start pt-[0.6cqw]" : "items-center"
-              } ${phase === "reset" ? "opacity-0" : ""}`}
-            >
-              <span className={f.multiline ? "" : "truncate"}>
-                {f.text.slice(0, typed[i])}
-                {active === i && <span className="animate-caret ml-px inline-block h-[1.1em] w-[0.4cqw] translate-y-[0.15em] bg-orange" />}
-              </span>
-            </div>
-          )}
+          <div
+            style={SAVE}
+            className={`absolute rounded-[4.9cqw] transition duration-200 ${phase === "press" ? "scale-95 bg-black/15" : "bg-transparent"}`}
+          />
         </div>
-      ))}
-      <div
-        style={SAVE}
-        className={`absolute rounded-[4.9cqw] transition duration-200 ${phase === "press" ? "scale-95 bg-black/15" : "bg-transparent"}`}
-      />
+      </div>
       <MapReveal open={phase === "done"} />
     </div>
   );
@@ -134,7 +170,7 @@ function MapReveal({ open }: { open: boolean }) {
               open ? "translate-y-0 opacity-100" : "translate-y-[2cqw] opacity-0"
             }`}
           >
-            <b className="block text-[3.3cqw] leading-tight text-ink">Кав'ярня «Ранок»</b>
+            <b className="block text-[3.3cqw] leading-tight text-ink">Аптека «Бажаємо здоров'я»</b>
             <span className="text-[2.7cqw] font-semibold text-orange-deep">Новий · Буд. 3, секція 2</span>
           </div>
           <div
@@ -143,7 +179,7 @@ function MapReveal({ open }: { open: boolean }) {
             }`}
           >
             <span className={`absolute inset-0 rounded-full bg-orange/40 ${open ? "animate-ping" : ""}`} />
-            <span className="relative grid size-[10cqw] place-items-center rounded-full border-[0.8cqw] border-orange bg-white text-[5cqw] shadow-[0_1.5cqw_3cqw_rgba(60,30,10,.3)]">☕</span>
+            <span className="relative grid size-[10cqw] place-items-center rounded-full border-[0.8cqw] border-orange bg-white text-[5cqw] shadow-[0_1.5cqw_3cqw_rgba(60,30,10,.3)]">💊</span>
             <span className="absolute top-full left-1/2 -mt-[0.6cqw] size-[2.4cqw] -translate-x-1/2 rotate-45 bg-orange" />
           </div>
         </div>

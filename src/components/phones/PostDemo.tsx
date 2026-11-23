@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { LogoMark } from "@/components/ui/Logo";
 
 const W = 1315;
 const H = 2672;
@@ -15,15 +14,14 @@ const box = (x1: number, y1: number, x2: number, y2: number) => ({
 });
 
 const FIELDS = [
-  { frame: box(48, 498, 1130, 628), cover: box(76, 510, 1110, 616), text: "Дегустація кави в суботу" },
-  { frame: box(48, 664, 1130, 1024), cover: box(76, 680, 1110, 1010), text: "Чекаємо сусідів о 12:00 біля буд. 3. Перша чашка — безкоштовно!", multiline: true },
+  { frame: box(48, 521, 1130, 651), cover: box(76, 533, 1110, 639), text: "Дегустація кави в суботу" },
+  { frame: box(48, 687, 1130, 1047), cover: box(76, 703, 1110, 1033), text: "Чекаємо сусідів о 12:00 біля буд. 3. Перша чашка — безкоштовно!", multiline: true },
 ];
-const TOGGLE = box(909, 1422, 1097, 1505);
-const BROADCAST = box(0, 1384, 1179, 2556);
-const PUBLISH = box(48, 2049, 1133, 2171);
+const PAGE_CARD = box(48, 1478, 1131, 1737);
+const PUBLISH = box(48, 2172, 1131, 2286);
 const SCREEN = box(0, 0, 1179, 2556);
 
-type Phase = "typing" | "toggle" | "on" | "press" | "sent" | "reset";
+type Phase = "typing" | "tap" | "pick" | "press" | "sent" | "reset";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export default function PostDemo() {
@@ -37,7 +35,7 @@ export default function PostDemo() {
     if (!el) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setTyped(FIELDS.map((f) => f.text.length));
-      setPhase("sent");
+      setPhase("pick");
       return;
     }
 
@@ -60,14 +58,14 @@ export default function PostDemo() {
           await sleep(350);
         }
         setActive(-1);
-        setPhase("toggle");
+        setPhase("tap");
         await sleep(250);
-        setPhase("on");
-        await sleep(1400);
+        setPhase("pick");
+        await sleep(1100);
         setPhase("press");
         await sleep(220);
         setPhase("sent");
-        await sleep(4000);
+        await sleep(3200);
         setPhase("reset");
         await sleep(450);
       }
@@ -87,8 +85,6 @@ export default function PostDemo() {
       io.disconnect();
     };
   }, []);
-
-  const on = phase === "on" || phase === "press" || phase === "sent";
 
   return (
     <div ref={ref} aria-hidden className="pointer-events-none absolute inset-0 text-[3.7cqw] leading-[1.3] text-ink">
@@ -117,12 +113,8 @@ export default function PostDemo() {
       ))}
 
       <div
-        style={{ ...BROADCAST, backgroundImage: "url(/screens/post-on.jpg)" }}
-        className={`absolute bg-[length:100%_100%] transition-opacity duration-300 ${on ? "opacity-100" : "opacity-0"}`}
-      />
-      <div
-        style={TOGGLE}
-        className={`absolute rounded-full transition duration-200 ${phase === "toggle" ? "scale-90 bg-black/15" : "bg-transparent"}`}
+        style={PAGE_CARD}
+        className={`absolute rounded-[3.8cqw] transition duration-200 ${phase === "tap" ? "scale-[.98] bg-black/10" : "bg-transparent"}`}
       />
       <div
         style={PUBLISH}
@@ -131,17 +123,13 @@ export default function PostDemo() {
 
       <div style={SCREEN} className="absolute overflow-hidden rounded-[12cqw] [clip-path:inset(0_round_12cqw)]">
         <div
-          className={`absolute inset-x-[2.4cqw] top-[12.5cqw] flex items-center gap-[2.8cqw] rounded-[5.5cqw] bg-white/90 p-[3cqw] leading-tight shadow-[0_3cqw_8cqw_-2cqw_rgba(60,30,10,.35)] ring-1 ring-black/5 backdrop-blur-md transition duration-500 ease-[cubic-bezier(.2,1.25,.35,1)] ${
-            phase === "sent" ? "translate-y-0 opacity-100" : "-translate-y-[160%] opacity-0"
+          className={`absolute inset-x-0 top-[13cqw] flex justify-center transition duration-500 ease-[cubic-bezier(.2,1.25,.35,1)] ${
+            phase === "sent" ? "translate-y-0 opacity-100" : "-translate-y-[200%] opacity-0"
           }`}
         >
-          <LogoMark className="size-[9.5cqw] flex-none" />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-baseline justify-between gap-2">
-              <b className="truncate text-[3.3cqw] text-ink">Кав'ярня «Ранок»</b>
-              <span className="flex-none text-[2.7cqw] text-ink-3">зараз</span>
-            </div>
-            <p className="mt-[0.6cqw] text-[3cqw] text-ink-2">Дегустація кави в суботу ☕ Перша чашка — безкоштовно!</p>
+          <div className="flex items-center gap-[1.8cqw] rounded-full bg-ink px-[4cqw] py-[2.2cqw] text-[3.1cqw] font-semibold whitespace-nowrap text-white shadow-[0_3cqw_8cqw_-2cqw_rgba(30,20,10,.45)]">
+            <span className="grid size-[4.4cqw] place-items-center rounded-full bg-orange text-[2.6cqw]">✓</span>
+            Опубліковано на сторінці закладу
           </div>
         </div>
       </div>

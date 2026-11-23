@@ -98,7 +98,7 @@ export default async function ForBusiness() {
           </div>
           <div className="relative grid min-w-0 place-items-center">
             <div aria-hidden className="absolute aspect-square w-[78%] max-w-[380px] rounded-full bg-[radial-gradient(circle,var(--color-tint-2),transparent_70%)]" />
-            <PhoneScreenshot src="/screens/add-v2.png" alt="QMaply" width={860} height={1747}>
+            <PhoneScreenshot src="/screens/add-v3.png" alt="QMaply" width={860} height={1747}>
               <AddFormDemo />
             </PhoneScreenshot>
           </div>
@@ -118,7 +118,7 @@ export default async function ForBusiness() {
           </div>
           <div className="relative grid min-w-0 place-items-center">
             <div aria-hidden className="absolute aspect-square w-[78%] max-w-[380px] rounded-full bg-[radial-gradient(circle,var(--color-tint-2),transparent_70%)]" />
-            <PhoneScreenshot src="/screens/post-v1.png" alt="QMaply" width={860} height={1747}>
+            <PhoneScreenshot src="/screens/post-v3.png" alt="QMaply" width={860} height={1747}>
               <PostDemo />
             </PhoneScreenshot>
           </div>
