@@ -28,7 +28,7 @@ export const site = {
   companyUrl: "https://itzeyz.com",
   email: "support@qmaply.com",
   domain: "qmaply.com",
-  iosUrl: "",
+  iosUrl: "https://apps.apple.com/ua/app/qmaply/id6819615270",
   androidUrl: "",
   effectiveDate: "2026-10-05",
   minAge: 16,
