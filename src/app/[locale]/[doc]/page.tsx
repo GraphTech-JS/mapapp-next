@@ -12,8 +12,6 @@ import { getSiteVars } from "@/lib/vars";
 
 type Params = Promise<{ locale: string; doc: string }>;
 
-export const dynamicParams = false;
-
 export function generateStaticParams() {
   return LEGAL_SLUGS.map((doc) => ({ doc }));
 }
@@ -25,9 +23,15 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!isSlug(doc) || !hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: "legal.docs" });
   const prefix = locale === routing.defaultLocale ? "" : `/${locale}`;
+  const url = `${prefix}/${doc}`;
+  const title = t(`${LEGAL_DOCS[doc]}.title`);
+  const description = t(`${LEGAL_DOCS[doc]}.description`);
   return {
-    title: t(`${LEGAL_DOCS[doc]}.title`),
-    alternates: { canonical: `${prefix}/${doc}`, languages: { uk: `/${doc}`, en: `/en/${doc}` } },
+    title,
+    description,
+    alternates: { canonical: url, languages: { uk: `/${doc}`, en: `/en/${doc}`, "x-default": `/${doc}` } },
+    openGraph: { title: `${title} · ${site.app}`, description, url },
+    twitter: { title: `${title} · ${site.app}`, description },
   };
 }
 

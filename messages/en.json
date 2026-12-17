@@ -433,7 +433,7 @@
   "about": {
     "eyebrow": "About",
     "title": "Who is behind QMaply",
-    "p1": "{company} develops QMaply, a digital map of residential complexes. We launched in Varshavskyi, are already connecting Dibrova park and are ready to connect new complexes. We help residents quickly find services near home and help local businesses get noticed by their neighbours.",
+    "p1": "{company} develops QMaply, a digital map of residential complexes. We launched in Varshavskyi, are already live in Dibrova park and are ready to connect new complexes. We help residents quickly find services near home and help local businesses get noticed by their neighbours.",
     "p2": "Our goal is simple: information about life in every complex should be accurate, gathered in one place and available to all residents."
   },
   "footer": {
@@ -443,6 +443,11 @@
     "support": "Support",
     "rights": "All rights reserved.",
     "trademarks": "App Store is a service mark of Apple Inc. Google Play is a trademark of Google LLC."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The link may be outdated or the address may contain a typo. Head back to the home page to find your complex on the map.",
+    "home": "Back to home"
   },
   "legal": {
     "back": "← Back to home",
@@ -456,6 +461,7 @@
     "docs": {
       "privacy": {
         "title": "Privacy Policy",
+        "description": "How QMaply collects, uses and protects your personal data, and what rights you have.",
         "blocks": [
           {
             "type": "note",
@@ -712,6 +718,7 @@
       },
       "terms": {
         "title": "Terms of Use",
+        "description": "Terms of use of the QMaply app and website for residents and business owners in residential complexes.",
         "blocks": [
           {
             "type": "note",
@@ -868,6 +875,7 @@
       },
       "contentRules": {
         "title": "Content Rules",
+        "description": "What you can publish on QMaply: rules for photos, place descriptions and posts, and how moderation works.",
         "blocks": [
           {
             "type": "note",
@@ -950,6 +958,7 @@
       },
       "deleteAccount": {
         "title": "Delete Account and Data",
+        "description": "How to delete your QMaply account and related data, and what exactly gets deleted.",
         "blocks": [
           {
             "type": "p",
@@ -1038,6 +1047,7 @@
       },
       "support": {
         "title": "Support",
+        "description": "How to get help with QMaply: questions about the app, mistakes on the map and contacting the team.",
         "blocks": [
           {
             "type": "p",
@@ -1124,6 +1134,7 @@
       },
       "cookies": {
         "title": "Cookie Policy",
+        "description": "Which cookies the QMaply website uses, why we use analytics and how to change your consent.",
         "blocks": [
           {
             "type": "p",
@@ -1213,10 +1224,9 @@
   "complexes": {
     "eyebrow": "Where QMaply works",
     "title": "One app for different complexes",
-    "text": "Pick your complex and see only its businesses, services and routes. We launched in Varshavskyi and are already connecting Dibrova park.",
+    "text": "Pick your complex and see only its businesses, services and routes. QMaply is already live in Varshavskyi and Dibrova park.",
     "choose": "Choose a complex",
     "live": "Live",
-    "connecting": "Connecting",
     "yours": "+ Your complex",
     "open": "Open in the app",
     "openModal": {
