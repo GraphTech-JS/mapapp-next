@@ -43,7 +43,7 @@ export default async function Footer() {
             <h4 className="mb-3.5 font-mono text-[12.5px] font-medium uppercase tracking-[0.1em] text-ink-3">{t("contacts")}</h4>
             <ul className="grid gap-2.5">
               <li><Link href="/support" className="font-medium hover:text-orange-deep">{t("support")}</Link></li>
-              <li className="font-medium">{rich("{email}", vars)}</li>
+              <li className="font-medium [overflow-wrap:anywhere]">{rich("{email}", vars)}</li>
             </ul>
           </div>
         </div>

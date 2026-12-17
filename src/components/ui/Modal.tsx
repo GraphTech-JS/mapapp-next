@@ -11,10 +11,12 @@ type Props = {
   triggerClassName: string;
   label: string;
   onOpen?: () => void;
+  /** Return true to handle the click yourself and skip opening the dialog. */
+  intercept?: () => boolean;
   children: ReactNode;
 };
 
-export default function Modal({ trigger, triggerClassName, label, onOpen, children }: Props) {
+export default function Modal({ trigger, triggerClassName, label, onOpen, intercept, children }: Props) {
   const t = useTranslations("modal");
   const ref = useRef<HTMLDialogElement>(null);
   const close = () => ref.current?.close();
@@ -25,6 +27,7 @@ export default function Modal({ trigger, triggerClassName, label, onOpen, childr
         type="button"
         className={triggerClassName}
         onClick={() => {
+          if (intercept?.()) return;
           onOpen?.();
           ref.current?.showModal();
         }}
