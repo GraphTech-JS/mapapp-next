@@ -29,7 +29,7 @@ export const site = {
   email: "support@qmaply.com",
   domain: "qmaply.com",
   iosUrl: "https://apps.apple.com/ua/app/qmaply/id6819615270",
-  androidUrl: "",
+  androidUrl: "https://play.google.com/store/apps/details?id=com.quartermap.app",
   effectiveDate: "2026-10-05",
   minAge: 16,
   locale: "uk_UA",
