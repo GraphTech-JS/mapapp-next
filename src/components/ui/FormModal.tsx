@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import Modal, { useModalClose } from "./Modal";
 
@@ -68,6 +68,7 @@ function Form({
   children: ReactNode;
 }) {
   const locale = useLocale();
+  const openedAt = useRef(Date.now());
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -78,7 +79,7 @@ function Form({
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, locale }),
+        body: JSON.stringify({ ...data, locale, elapsed: Date.now() - openedAt.current }),
       });
       setStatus(res.ok ? "sent" : "error");
       if (res.ok) form.reset();

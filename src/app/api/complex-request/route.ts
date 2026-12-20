@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
-import { coord, deliverLead, esc, parseContact, rateLimited, readForm, str } from "@/lib/leads";
+import { coord, deliverLead, esc, parseContact, rateLimited, readForm, str, dropSpam, spamReason } from "@/lib/leads";
 
 export async function POST(req: Request) {
   const body = await readForm(req);
   if (!body) return NextResponse.json({ ok: false }, { status: 400 });
-  if (str(body.website, 200)) return NextResponse.json({ ok: true });
 
   const complex = str(body.complex, 120);
   const address = str(body.address, 200);
@@ -17,6 +16,8 @@ export async function POST(req: Request) {
   const hasPoint = latitude !== undefined && longitude !== undefined;
   const parsed = parseContact(contact);
   if (!complex || !address || !name || !parsed) return NextResponse.json({ ok: false }, { status: 400 });
+  const spam = spamReason(req, body, [complex, address, name, contact, comment]);
+  if (spam) return dropSpam(spam);
   if (rateLimited(req)) return NextResponse.json({ ok: false }, { status: 429 });
 
   const text = [
