@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
-import { deliverLead, esc, parseContact, rateLimited, readForm, str } from "@/lib/leads";
+import { deliverLead, esc, parseContact, rateLimited, readForm, str, dropSpam, spamReason } from "@/lib/leads";
 
 export async function POST(req: Request) {
   const body = await readForm(req);
   if (!body) return NextResponse.json({ ok: false }, { status: 400 });
-  if (str(body.website, 200)) return NextResponse.json({ ok: true });
 
   const complex = str(body.complex, 120);
   const business = str(body.business, 120);
@@ -14,6 +13,8 @@ export async function POST(req: Request) {
   const locale = body.locale === "en" ? "en" : "uk";
   const parsed = parseContact(contact);
   if (!complex || !business || !name || !parsed) return NextResponse.json({ ok: false }, { status: 400 });
+  const spam = spamReason(req, body, [complex, business, name, contact, comment]);
+  if (spam) return dropSpam(spam);
   if (rateLimited(req)) return NextResponse.json({ ok: false }, { status: 429 });
 
   const text = [

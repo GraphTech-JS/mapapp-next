@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { site } from "@/config/site";
 import { sendTelegramMessage } from "@/lib/telegram/send";
 
 const recent = new Map<string, number[]>();
@@ -53,6 +54,42 @@ export function rateLimited(req: Request, max = 5, windowMs = 10 * 60_000) {
   hits.push(now);
   recent.set(ip, hits);
   return hits.length > max;
+}
+
+const MIN_FILL_MS = 3000;
+// Russian (+7 9xx / 8 9xx) and Belarusian (+375) mobiles: every spam lead so far came from these.
+const BLOCKED_PHONE = /(?:^|\D)(?:\+?7|8)[\s\-()]*9\d{2}(?:[\s\-()]*\d){7}(?!\d)|\+?375(?:[\s\-()]*\d){9}(?!\d)/;
+
+// Silent spam check: returns a reason when the lead should be dropped without notifying anyone.
+// The bot still gets {ok:true}, so it has no signal to adapt to.
+export function spamReason(req: Request, body: Record<string, unknown>, texts: string[]): string | null {
+  if (str(body.website, 200)) return "honeypot";
+  const elapsed = Number(body.elapsed);
+  if (!Number.isFinite(elapsed) || elapsed < MIN_FILL_MS) return "too-fast";
+  if (!sameSite(req)) return "origin";
+  if (BLOCKED_PHONE.test(texts.join(" "))) return "ru-by-phone";
+  return null;
+}
+
+const bare = (h: string) => h.toLowerCase().replace(/^www\./, "");
+
+// Browsers always send Origin on a fetch POST; scripts hitting the API directly usually don't.
+function sameSite(req: Request) {
+  const origin = req.headers.get("origin");
+  if (!origin) return false;
+  let host: string;
+  try {
+    host = bare(new URL(origin).host);
+  } catch {
+    return false;
+  }
+  const allowed = [req.headers.get("x-forwarded-host"), req.headers.get("host"), new URL(site.url).host];
+  return allowed.some((h) => h && bare(h.split(",")[0].trim()) === host);
+}
+
+export function dropSpam(reason: string) {
+  console.warn("site-leads: dropped spam", reason);
+  return NextResponse.json({ ok: true });
 }
 
 const clientIp = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "";
