@@ -3,7 +3,7 @@ import Container from "@/components/ui/Container";
 import SectionHead from "@/components/ui/SectionHead";
 import { COMPLEXES, LAYOUTS } from "@/config/complexes";
 import ComplexRequestModal from "./ComplexRequestModal";
-import Modal from "@/components/ui/Modal";
+import OpenInAppModal from "@/components/ui/OpenInAppModal";
 import StoreBadges from "@/components/ui/StoreBadges";
 
 function Plan({ layout }: { layout: keyof typeof LAYOUTS }) {
@@ -75,7 +75,6 @@ export default async function Complexes() {
         />
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {COMPLEXES.map((c) => {
-            const connecting = c.id === "dibrova";
             return (
               <article
                 key={c.id}
@@ -86,12 +85,10 @@ export default async function Complexes() {
                     <Plan layout={c.layout} />
                   </div>
                   <span
-                    className={`absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-semibold shadow-sm ${connecting ? "text-orange-deep" : "text-ok"}`}
+                    className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-ok shadow-sm"
                   >
-                    <i
-                      className={`size-2 animate-blink rounded-full ${connecting ? "bg-orange" : "bg-ok"}`}
-                    />
-                    {connecting ? t("connecting") : t("live")}
+                    <i className="size-2 animate-blink rounded-full bg-ok" />
+                    {t("live")}
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col gap-2 p-6">
@@ -102,7 +99,7 @@ export default async function Complexes() {
                     {t(`items.${c.id}.text`)}
                   </p>
                   <div className="mt-auto pt-3">
-                    <Modal
+                    <OpenInAppModal
                       trigger={`${t("open")} →`}
                       label={t("openModal.title", {
                         name: t(`items.${c.id}.name`),
@@ -124,7 +121,7 @@ export default async function Complexes() {
                         </div>
                         <StoreBadges />
                       </div>
-                    </Modal>
+                    </OpenInAppModal>
                   </div>
                 </div>
               </article>
