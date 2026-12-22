@@ -17,7 +17,7 @@ const PlayIcon = () => (
 
 export default function StoreBadges({ className = "" }: { className?: string }) {
   const t = useTranslations("stores");
-  const items = [
+  const items: { url: string; icon: React.ReactNode; small: string; big: string }[] = [
     { url: site.iosUrl, icon: <AppleIcon />, small: t("appStore"), big: "App Store" },
     { url: site.androidUrl, icon: <PlayIcon />, small: t("googlePlay"), big: "Google Play" },
   ];
